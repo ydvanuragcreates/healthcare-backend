@@ -1,9 +1,26 @@
 {
   "info": {
     "name": "Healthcare Backend API",
-    "description": "Run 'Register' (or 'Login') first: the token is saved automatically and sent with every other request. Creating a patient, doctor or mapping saves its id for the requests below it. Change base_url under the collection's Variables tab if the server runs elsewhere.",
+    "description": "Run 'Register' first: it creates a test account with a random email and password (see the collection's Variables tab) and saves the token, which is then sent with every other request. Creating a patient, doctor or mapping saves its id for the requests below it. Change base_url under the collection's Variables tab if the server runs elsewhere.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('email')) {",
+          "  pm.collectionVariables.set('email', 'user_' + Date.now().toString(36) + '@example.com');",
+          "}",
+          "if (!pm.collectionVariables.get('password')) {",
+          "  const rand = () => Math.random().toString(36).slice(2);",
+          "  pm.collectionVariables.set('password', 'Pw!' + rand() + rand());",
+          "}"
+        ]
+      }
+    }
+  ],
   "auth": {
     "type": "bearer",
     "bearer": [
@@ -21,11 +38,11 @@
     },
     {
       "key": "email",
-      "value": "demo@example.com"
+      "value": ""
     },
     {
       "key": "password",
-      "value": "Str0ngPass!23"
+      "value": ""
     },
     {
       "key": "access_token",

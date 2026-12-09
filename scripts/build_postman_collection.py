@@ -55,17 +55,29 @@ collection = {
     "info": {
         "name": "Healthcare Backend API",
         "description": (
-            "Run 'Register' (or 'Login') first: the token is saved automatically and sent with every "
+            "Run 'Register' first: it creates a test account with a random email and password (see the "
+            "collection's Variables tab) and saves the token, which is then sent with every "
             "other request. Creating a patient, doctor or mapping saves its id for the requests below it. "
             "Change base_url under the collection's Variables tab if the server runs elsewhere."
         ),
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     },
+    # No credentials are stored in the file: the first request creates a random
+    # test account's email and password and keeps them in the collection variables.
+    "event": [{"listen": "prerequest", "script": {"type": "text/javascript", "exec": [
+        "if (!pm.collectionVariables.get('email')) {",
+        "  pm.collectionVariables.set('email', 'user_' + Date.now().toString(36) + '@example.com');",
+        "}",
+        "if (!pm.collectionVariables.get('password')) {",
+        "  const rand = () => Math.random().toString(36).slice(2);",
+        "  pm.collectionVariables.set('password', 'Pw!' + rand() + rand());",
+        "}",
+    ]}}],
     "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
     "variable": [
         {"key": "base_url", "value": "http://127.0.0.1:8000/api"},
-        {"key": "email", "value": "demo@example.com"},
-        {"key": "password", "value": "Str0ngPass!23"},
+        {"key": "email", "value": ""},
+        {"key": "password", "value": ""},
         {"key": "access_token", "value": ""},
         {"key": "refresh_token", "value": ""},
         {"key": "patient_id", "value": ""},

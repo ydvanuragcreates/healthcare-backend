@@ -1,15 +1,20 @@
 """End-to-end API tests covering every endpoint in the assignment."""
+import secrets
+
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+# Generated per run so no credential is stored in the repository.
+TEST_PASSWORD = secrets.token_urlsafe(16)
+
 
 class HealthcareAPITests(APITestCase):
-    def register(self, email, name="Test User", password="Str0ngPass!23"):
+    def register(self, email, name="Test User", password=TEST_PASSWORD):
         return self.client.post(
             "/api/auth/register/", {"name": name, "email": email, "password": password}, format="json"
         )
 
-    def login_as(self, email, password="Str0ngPass!23"):
+    def login_as(self, email, password=TEST_PASSWORD):
         res = self.client.post("/api/auth/login/", {"email": email, "password": password}, format="json")
         self.assertEqual(res.status_code, status.HTTP_200_OK, res.data)
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['tokens']['access']}")
